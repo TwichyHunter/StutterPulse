@@ -43,6 +43,3 @@ Useful reports include: game, GPU/CPU/RAM, Windows version, capture mode, captur
 ## License
 
 No open-source license has been selected for this repository yet. Until a license is added, all rights are reserved by the author. Third-party component licenses are listed in `THIRD_PARTY_NOTICES.txt`.
-<img width="1217" height="762" alt="Screenshot 2026-12-29 011539" src="https://github.com/user-attachments/assets/7020372b-8cab-41a5-a357-a0c046d396be" />
-<img width="1216" height="761" alt="Screenshot 2026-12-29 011439" src="https://github.com/user-attachments/assets/f73d4135-d4c4-449a-af9a-8933488a4b0a" />
-

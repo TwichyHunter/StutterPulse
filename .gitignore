@@ -1,6 +1,9 @@
 __pycache__/
 *.py[cod]
-.venv/
+*.tmp
+.stutterpulse-write-test-*
+PROJECT_MEMORY.md
+.virtualenv/
 venv/
 build/
 dist/
@@ -9,6 +12,7 @@ dist/
 logs/
 reports/
 debug_bundles/
+data/
 *.zip
 *.exe
 *.dll

@@ -3389,19 +3389,25 @@ class StutterPulseDesktopApp:
             try:
                 identity = _native_helper_mod.find_native_helper(BASE_DIR)
                 if identity is not None:
-                    native = {"found": True, "detail": "Binario locale trovato"}
+                    native = {"found": True, "detail": "Binario locale trovato", "sha256": identity.sha256}
+                else:
+                    native["detail"] = "Binario helper non trovato sotto radice applicazione"
             except Exception as exc:
                 native["detail"] = f"Helper non utilizzabile: {type(exc).__name__}"
         probe["native_helper"] = native
 
-        shader: Dict[str, Any] = {"capabilities": {}}
+        shader: Dict[str, Any] = {"capabilities": {}, "gate": "closed"}
         if _shader_engine_mod is not None:
             try:
                 backend = _shader_engine_mod.WindowsGuardedBackend()
                 caps = backend.capabilities()
                 shader["capabilities"] = caps.normalized() if hasattr(caps, "normalized") else {}
+                # Gate: verificare che il backend non accetti input non validi
+                gate = "open" if getattr(backend, "gate_pass", lambda: False)() else "closed"
+                shader["gate"] = gate
             except Exception:
                 shader["capabilities"] = {"limitations": ["Backend shader non verificabile"]}
+                shader["gate"] = "closed"
         else:
             shader["capabilities"] = {"limitations": ["Motore shader non disponibile"]}
         probe["shader"] = shader
@@ -3411,7 +3417,7 @@ class StutterPulseDesktopApp:
             "detail": "Modulo benchmark non disponibile",
         }
 
-        update: Dict[str, Any] = {"ready": False, "detail": "Chiave pubblica aggiornamenti mancante"}
+        update: Dict[str, Any] = {"ready": False, "detail": "Chiave pubblica aggiornamenti mancante", "installed_version": None, "can_rollback": False}
         if _update_mod is not None:
             try:
                 key_candidates = [
@@ -3479,7 +3485,16 @@ class StutterPulseDesktopApp:
                                 fg=state_colors[row["state"]])
             inspector_label = getattr(self, "inspector_module_labels", {}).get(row["key"])
             if inspector_label is not None:
-                inspector_label.configure(text=f"{symbols[row['state']]} {self._tr({'ready':'ready','blocked':'blocked','unsupported':'unavailable','checking':'checking'}[row['state']]).upper()}",
+                # Show detailed description in inspector
+                detail_map = {
+                    "presentmon": "Cattura reale disponibile" if row["state"] == "ready" else row.get("detail", ""),
+                    "etw": "Helper ETW disponibile" if row["state"] == "ready" else row.get("detail", ""),
+                    "shader": "Backend PSO/cache verificato" if row["state"] == "ready" else row.get("detail", ""),
+                    "benchmark": "Run ripetute attive" if row["state"] == "ready" else row.get("detail", ""),
+                    "update": "Firma configurata" if row["state"] == "ready" else row.get("detail", ""),
+                }
+                detail = detail_map.get(row["key"], row.get("detail", ""))
+                inspector_label.configure(text=f"{symbols[row['state']]} {detail}",
                                           fg=state_colors[row["state"]])
 
         overlay = self.module_probe.get("overlay") if isinstance(self.module_probe, dict) else None
@@ -4408,12 +4423,15 @@ class StutterPulseDesktopApp:
 
     def _diagnose_with_optional_context(self, session: Dict[str, Any], process_name: Optional[str]) -> Dict[str, Any]:
         game_dir = self._selected_game_path()
+        # Non fornire al guard una lista costruita col solo processo del gioco:
+        # verrebbe scambiata per l'elenco completo dei processi attivi. Con None
+        # il guard usa lo snapshot reale (psutil) o dichiara i dati incompleti.
         diagnosis = _call_supported(
             diagnose_session,
             session,
             game_profile=self.selected_game,
             game_dir=game_dir,
-            active_process_names=[process_name] if process_name else None,
+            active_process_names=None,
         )
         if not isinstance(diagnosis, dict):
             diagnosis = {"headline": "Diagnosi non disponibile", "culprits": []}
@@ -4442,7 +4460,7 @@ class StutterPulseDesktopApp:
                         evaluate,
                         game_dir=game_dir,
                         target_app=process_name,
-                        active_process_names=[process_name] if process_name else None,
+                        active_process_names=None,
                         game_profile=self.selected_game,
                     )
                     if isinstance(report, dict):
@@ -5665,11 +5683,13 @@ class StutterPulseDesktopApp:
         selected = self.selected_game
 
         def work(_cancel: threading.Event) -> Dict[str, Any]:
+            # Lista processi non fornita: il guard usa lo snapshot reale dei
+            # processi attivi e, se non disponibile, resta UNKNOWN (mai GREEN).
             result = _call_supported(
                 evaluate,
                 game_dir=game_dir,
                 target_app=process_name,
-                active_process_names=[process_name] if process_name else None,
+                active_process_names=None,
                 game_profile=selected,
             )
             return result if isinstance(result, dict) else {"traffic_light": "UNKNOWN", "detections": []}
@@ -5680,14 +5700,20 @@ class StutterPulseDesktopApp:
         guard = self.anticheat_report or {}
         light = str(guard.get("traffic_light") or guard.get("risk_level") or "UNKNOWN").upper()
         detections = guard.get("detections") or guard.get("detected_names") or []
+        has_detections = isinstance(detections, list) and bool(detections)
         lines = [
             f"Stato: {light}",
             "",
-            "Un esito senza rilevamenti significa solo che nessun anti-cheat noto è stato trovato "
-            "con i controlli disponibili. Non è una garanzia e non autorizza hook, injection o "
-            "modifiche al processo del gioco.",
+            (
+                "Anti-cheat noto rilevato: niente hook, injection o modifiche al processo "
+                "del gioco o dell'anti-cheat."
+                if has_detections else
+                "Un esito senza rilevamenti significa solo che nessun anti-cheat noto è stato trovato "
+                "con i controlli disponibili. Non è una garanzia e non autorizza hook, injection o "
+                "modifiche al processo del gioco."
+            ),
         ]
-        if isinstance(detections, list) and detections:
+        if has_detections:
             lines.append("\nRilevamenti:")
             for item in detections[:20]:
                 if isinstance(item, dict):
