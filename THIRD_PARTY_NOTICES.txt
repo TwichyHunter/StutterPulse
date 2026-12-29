@@ -1,0 +1,19 @@
+COMPONENTI DI TERZE PARTI
+=========================
+
+StutterPulse non include eseguibili di Intel PresentMon o SCSKiller.
+L'utente può scaricarli separatamente dalle rispettive fonti ufficiali e
+deve rispettarne licenze, condizioni e regole dei giochi.
+
+- Intel PresentMon: strumento esterno opzionale per cattura ETW.
+  Fonte ufficiale: https://github.com/GameTechDev/PresentMon
+- SCSKiller: strumento esterno opzionale per precompilazione shader.
+  Fonte ufficiale: https://github.com/BlueHeisenberg/SCSKiller
+- psutil: libreria Python installata da requirements.txt.
+  Fonte: https://github.com/giampaolo/psutil
+- PyInstaller: usato solo opzionalmente per compilare l'EXE.
+  Fonte: https://github.com/pyinstaller/pyinstaller
+
+Marchi e nomi di giochi, anti-cheat, GPU e launcher appartengono ai
+rispettivi proprietari. Il rilevamento locale non implica affiliazione o
+garanzia di compatibilità.

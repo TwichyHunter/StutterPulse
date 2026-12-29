@@ -1,0 +1,10 @@
+COME USARE STUTTERPULSE
+=======================
+1. Estrai tutta la cartella StutterPulse in un percorso normale.
+2. La prima volta fai doppio clic su 0_DOWNLOAD_EVERYTHING.bat.
+3. Avvia StutterPulse.bat.
+4. Per una misura reale chiudi l'app normale e usa
+   3_START_APP_ADMIN.bat, accettando la richiesta Windows.
+5. Apri il gioco, premi Giochi aperti in StutterPulse, scegli il gioco,
+   lascia Sola lettura attiva e premi Misura.
+6. Ripeti la stessa scena prima di applicare una correzione.

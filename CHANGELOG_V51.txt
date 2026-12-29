@@ -1,0 +1,159 @@
+STUTTERPULSE v5.1.0 - CHANGELOG
+================================
+
+AVVIO SUL PC
+- Nuovo StutterPulse.bat: prepara ambiente isolato, controllo rapido
+  e apre direttamente l'app desktop.
+- Bootstrap con controlli Windows x64, Python 3.10-3.13 64 bit,
+  Tkinter, pip, venv e psutil; fallback dati utente se cartella
+  applicazione non scrivibile.
+
+INTERFACCIA
+- Percorso guidato pulito: Gioco, Misura, Diagnosi, Correzione,
+  Verifica.
+- Stato moduli PresentMon, Helper ETW, Shader, Benchmark e
+  Aggiornamenti con PRONTO/BLOCCATO/NON DISPONIBILE.
+- Stile utility Windows classica, senza neon, gradienti o promesse.
+- Overlay opzionale sobrio, senza injection, con overhead dichiarato.
+
+SHADER
+- Helper nativo separato e adapter Python validato.
+- Su Windows tentativo reale PSO compute D3D12 da DXIL e pipeline
+  cache Vulkan SPIR-V quando SDK/API disponibili.
+- PSO grafiche complete restano non supportate senza stato completo
+  del gioco; nessun successo finto.
+
+PACKAGING
+- Build Windows per app, overlay, helper ETW e backend shader.
+- Installer per-utente e verifica release.
+- PresentMon incluso solo se ufficiale locale con hash verificato.
+- Firma Authenticode solo con certificato reale.
+
+LIMITI
+- Questo ZIP sorgente non contiene EXE Windows firmato, PresentMon,
+  helper compilati o certificato.
+- Primo avvio, ETW, shader, overlay e anti-cheat vanno confermati
+  sul PC Windows reale.
+
+DOWNLOAD COMPONENTI
+- Aggiunto 0_DOWNLOAD_EVERYTHING.bat con downloader PowerShell ufficiale.
+- Python 3.12, Visual C++ e strumenti completi tramite winget.
+- PresentMon CLI ufficiale GitHub con SHA-256 e firma verificati.
+- StutterPulse.bat richiama il downloader se mancano componenti.
+- Correzione primo avvio: se il Python Install Manager risponde
+  "No suitable Python runtime found", il downloader continua e
+  installa Python 3.12 tramite winget invece di fermarsi.
+- Correzione ambiente isolato: rimosse parentesi non escapate dal
+  prompt di riparazione in _bootstrap.bat, che Windows cmd leggeva
+  come chiusura del blocco if con errore ") non atteso".
+- L'output dei programmi nativi nel downloader va a schermo senza
+  contaminare il codice di uscita restituito da Invoke-Native.
+- Correzione dipendenze: il promemoria dei requisiti non usa piu'
+  certutil; confronta direttamente requirements.txt con una copia
+  nell'ambiente isolato. Se psutil si installa, un problema del
+  promemoria non dichiara piu' fallita l'intera installazione.
+
+REDESIGN INTERFACCIA DARK
+- Rimossi percorso a passi, wizard e palette chiara carta/rame.
+- Workspace professionale dark: top bar con gioco/processo,
+  Demo/Reale, durata, Sola lettura e pulsante Misura; sidebar con
+  viste Analisi, Confronto, Correzioni e Sistema.
+- Analisi con grafico frametime protagonista, spike corallo, KPI
+  FPS medi/1% low/frametime medio/scatto massimo e inspector con
+  diagnosi, modalita' e sicurezza.
+- Confronto PRIMA/DOPO, tabella correzioni e strumenti di sistema
+  in viste separate, senza affollare l'analisi.
+- Palette grafite blu-grigio, pannelli scuri, accento pulse
+  corallo e dati ciano/teal; nessun gradiente o effetto neon.
+- Annulla sostituisce Misura durante le operazioni; rollback solo
+  con modifica attiva. Protezioni e funzioni esistenti restano.
+
+DIAGNOSI PRIMA CATTURA REALE
+- Un processo presente quasi sempre anche nei momenti normali non
+  viene piu' presentato come causa principale ne' riceve un fix
+  prioritario: serve evidenza differenziale reale rispetto ai
+  momenti in cui il gioco va bene.
+- Rilevato il pattern di stabilizzazione iniziale: scatti
+  concentrati nei primi secondi e grafico poi regolare vengono
+  spiegati come possibile caricamento/warmup, con consiglio di
+  ripetere la misura dopo qualche secondo nella stessa scena.
+- Inspector Analisi in italiano semplice, senza baseline/lift/
+  campioni; i dettagli tecnici restano in Correzioni/Sistema.
+- Top bar dark piu' alta, campo gioco/processo piu' largo e con
+  piu' padding, label piccole ingrandite per evitare tagli su
+  Windows con scaling.
+- Cattura reale robusta: preflight processo esatto/PID corrente (riavvio gestito), probe anticipato 4 s prima di misure >=15 s con un solo retry prudente, controllo target durante la cattura e retry singolo se il gioco si riavvia presto. Codice 0 senza CSV e target assente danno messaggi semplici (gioco chiuso/minimizzato/non disegna frame), senza stderr simboli; decodifica console UTF-8/16/32 con o senza BOM e dettagli tecnici solo nel log.
+
+GIOCHI APERTI, PROCESSI E ICONE
+- Pulsanti principali rinominati in "Giochi aperti" e
+  "Tutti i processi": il vecchio "Scegli" cercava solo giochi
+  installati nei launcher e non vedeva Roblox/Minecraft aperti.
+- Nuovo rilevamento giochi aperti dai processi reali: Roblox,
+  Minecraft Bedrock, Minecraft Java (solo con evidenza Minecraft,
+  mai javaw generico), giochi noti e librerie Steam/Epic/Xbox/GOG/
+  Ubisoft/EA/Riot; launcher, helper, anti-cheat, overlay e browser
+  esclusi. La riga di comando serve solo internamente e non viene
+  mostrata o salvata nella lista.
+- Liste Giochi aperti/Tutti i processi/Giochi installati con righe
+  custom: icona reale 24 px estratta dall'eseguibile Windows,
+  nome leggibile, processo, PID, memoria, ricerca, Aggiorna e
+  fallback monogramma. Per Minecraft Java si cerca l'icona del
+  launcher ufficiale, altrimenti monogramma M invece dell'icona Java.
+- Top bar dark a griglia piu' alta: titolo, sottotitolo, campo
+  processo e pulsanti interamente visibili a 960x600 e 1220x760;
+  rifiniti KPI, inspector, sidebar compatta, status bar e dialoghi.
+
+IMPOSTAZIONI E LINGUA
+- Nuova vista Impostazioni con selettore lingua Italiano, English,
+  Espanol, Francais e Deutsch.
+- Lingua salvata in data/settings.json e applicata subito senza
+  riavvio a top bar, sidebar/viste, KPI, inspector, dialoghi
+  Giochi aperti/Tutti i processi, stati moduli e status principali.
+- All'avvio successivo StutterPulse riapre nella lingua salvata.
+- Alcuni dettagli diagnostici tecnici possono restare in italiano
+  finche' non tradotti; la nota e' dichiarata nelle Impostazioni.
+- Layout verificato con testi lunghi FR/DE a 960x600.
+
+FREEZE ISOLATO E DETTAGLI DARK (prova Minecraft reale)
+- Distinto il freeze isolato dagli scatti distribuiti: una sessione
+  stabile con un singolo blocco grave (caso reale Minecraft chunk
+  gia' caricati: 111,6 FPS medi, max 553,7 ms, resto regolare) non
+  riceve piu' lo stesso punteggio/diagnosi di una sessione con 101
+  picchi distribuiti su chunk nuovi.
+- Punteggio scomposto con regolarita' robusta, penalita' per scatti
+  distribuiti e penalita' separata/cappata per freeze isolato; se i
+  blocchi gravi si ripetono, penalita' e diagnosi peggiorano.
+- Diagnosi primaria "Singolo blocco isolato": spiega che il resto
+  della misura era regolare, non inventa la causa e consiglia di
+  ripetere la stessa scena per verificare caricamento/ripetibilita',
+  invece di proporre subito un limite FPS generico.
+- Finestra "Dettagli ipotesi" rifatta dark, centrata e limitata alla
+  finestra: niente messagebox bianca vecchia o tagliata; testo
+  scrollabile, pulsante Chiudi, Esc/Invio.
+
+DIAGNOSI STREAMING/CHUNK (seconda prova Minecraft reale)
+- Con classificazione traversal/streaming ed evidenze differenziali
+  disco/CPU, la diagnosi primaria diventa "Caricamento chunk/
+  streaming" per Minecraft; frame pacing resta sintomo secondario.
+- Ipotesi statiche doppia GPU, piano energetico e RAM alta costante
+  vengono cappate sotto I/O disco e singolo core CPU che saturano
+  soprattutto durante i picchi.
+- Doppia GPU statica non propone piu' automaticamente "Forza GPU
+  dedicata" in questo scenario: serve prima prova del routing.
+- Azione consigliata: abbassare di uno step distanza di rendering
+  oppure simulazione, una sola alla volta, e ripetere stesso percorso.
+
+ANTI-STUTTER UNIVERSALE E PULIZIA ZIP
+- Minecraft e Roblox restano casi di prova reali, non il modello:
+  nome gioco ed engine non cambiano score, diagnosi o ranking.
+  "Chunk" e' solo wording Minecraft; altrove asset/aree del mondo.
+- Aggiunte categorie universali CPU, GPU, disco, DPC/ISR driver,
+  audio, rete, display/VRR; evidenze differenziali sopra sintomo
+  frame pacing e condizioni statiche.
+- Matrice regressione multi-genere: warmup, shader, traversal,
+  GPU/VRAM, RAM/pagefile, DPC, audio, overlay, termico/power,
+  display/VRR, CPU, disco, rete, freeze generico, unknown.
+- Rimossi web legacy/server, vecchi changelog v4/v5, launcher
+  duplicati/wrapper Gemini, moduli morti simple_flow/quality_gates
+  e documentazione sviluppo ridondante. Root: downloader, avvio
+  normale, avvio Admin e build EXE.
